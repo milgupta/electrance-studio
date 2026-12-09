@@ -177,7 +177,7 @@
 	function boot() {
 		enhanceTabs();
 		addResumeButton();
-		addAssistantButton();
+		// AI guide now lives in js/guide.js
 		const out = document.getElementById("button-sign-out");
 		if (out && window.electranceAuth) out.onclick = () => electranceAuth.signOut();
 		const who = document.getElementById("e-account-email");

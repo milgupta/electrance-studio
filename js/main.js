@@ -76,6 +76,8 @@ console.log("%c\u25A0 %c\u25B6 %c\u25A0 %c PulseQueue v" + DEFAULT_PARAMS.progra
 	const songObject = new SongObject();
 
 	const synthUi = new SynthUi(songObject);
+	window.g_synthUi = synthUi;
+	window.g_songObject = songObject;
 
 	const patternUi = new PatternUi(songObject, synthUi.assignSynth);
 	patternUi.build();
