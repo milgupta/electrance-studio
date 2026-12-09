@@ -1,6 +1,10 @@
 "use strict";
 
 function menuInit(songObj, onSongChangeCallback, loadSynthCallback, renderCallback, midiCallback) {
+	// Electrance: expose song import/export for autosave and share links
+	window.g_importSong = (str) => importSong(str);
+	window.g_exportSong = () => exportSong();
+
 
 	let isCreateNewLayer = false;
 	document.getElementById("button-add-pattern-layer").onclick = () => {

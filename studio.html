@@ -67,6 +67,7 @@
 	<script defer src="js/reorder-menu.js"></script>
 	<script defer src="js/menu-init.js"></script>
 	<script defer src="js/main.js"></script>
+	<script defer src="js/electrance.js"></script>
 </head>
 
 <body>
@@ -599,6 +600,7 @@
 				<div class="modal-box-block modal-box-footer">
 					<button id="button-export-menu-open">Export WAV</button>
 					<button id="button-midi-menu-open">MIDI</button>
+					<button id="button-share-link">Share link</button>
 					<button id="button-arrange-menu-close" class="button-modal-bottom">Close</button>
 				</div>
 			</div>
@@ -913,19 +915,7 @@
 				</div>
 			</div>
 		</div>
-		<script type="text/javascript">
-			(function(d, t) {
-				var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
-				v.onload = function() {
-				  window.voiceflow.chat.load({
-					verify: { projectID: '666f5628f5e588b7a4a1557b' },
-					url: 'https://general-runtime.voiceflow.com',
-					versionID: 'production'
-				  });
-				}
-				v.src = "https://cdn.voiceflow.com/widget/bundle.mjs"; v.type = "text/javascript"; s.parentNode.insertBefore(v, s);
-			})(document, 'script');
-		  </script>
+		<!-- AI assistant loads on demand from js/electrance.js -->
  
 		<div id="toast-alert" class="toast-container nodisplay">
 			<div id="toast-box"></div>
