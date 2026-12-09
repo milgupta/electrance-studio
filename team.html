@@ -35,6 +35,18 @@
 .values { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
 .values .panel h3 { font-size: 26px; }
 @media (max-width: 860px) { .split, .values { grid-template-columns: 1fr; } .panel { padding: 28px; } .timeline li { grid-template-columns: 1fr; gap: 2px; } }
+
+.press-line { margin: 22px 0 0; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.7); }
+.press-line a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.recog { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin: 36px auto 0; max-width: 920px; }
+.recog-card { flex: 1 1 380px; display: flex; align-items: center; gap: 18px; text-align: left; padding: 14px 22px 14px 14px; border-radius: 24px; background: rgba(255,255,255,.06); border: 1px solid var(--line); transition: background .2s ease, transform .2s ease; }
+.recog-card:hover { background: rgba(255,255,255,.1); transform: translateY(-2px); }
+.logo-tile { flex: none; width: 96px; height: 80px; border-radius: 16px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.logo-tile img { max-width: 84px; max-height: 64px; width: auto; height: auto; object-fit: contain; }
+.recog-text { display: grid; gap: 2px; }
+.recog-text b { font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mint); font-weight: 700; }
+.recog-text strong { font-size: 19px; letter-spacing: -0.03em; line-height: 1.15; }
+.recog-text small { font-size: 14px; color: rgba(255,255,255,.62); font-weight: 500; line-height: 1.35; }
 </style>
 </head>
 <body>
@@ -60,6 +72,17 @@
 	<p class="eyebrow reveal">About Electrance</p>
 	<h1 class="reveal">Music should be<br>for everyone</h1>
 	<p class="lede reveal">Electrance started with a simple question: why does making music still need expensive software, a powerful computer and two steady hands?</p>
+	<p class="press-line reveal">As featured in the <a href="https://www.sdbj.com/technology/high-school-student-launches-online-music-studio/" target="_blank" rel="noopener">San Diego Business Journal</a></p>
+	<div class="recog reveal">
+		<a class="recog-card" href="https://www.sdbj.com/technology/high-school-student-launches-online-music-studio/" target="_blank" rel="noopener">
+			<span class="logo-tile"><img src="https://images.sdbj.com/medialibrary/2026/07/sdbjlogo-500px-218x150.jpeg" alt="San Diego Business Journal logo" width="109" height="75" loading="lazy" referrerpolicy="no-referrer"></span>
+			<span class="recog-text"><b>Featured</b><strong>San Diego Business Journal</strong><small>“High School Student Launches Online Music Studio” · Nov 22, 2024</small></span>
+		</a>
+		<a class="recog-card" href="https://www.congressionalappchallenge.us/24-ca51/" target="_blank" rel="noopener">
+			<span class="logo-tile"><img src="https://www.congressionalappchallenge.us/wp-content/uploads/2018/07/CAClogo-dome-only-color-650x650.png" alt="Congressional App Challenge logo" width="75" height="75" loading="lazy" referrerpolicy="no-referrer"></span>
+			<span class="recog-text"><b>Winner</b><strong>2024 Congressional App Challenge</strong><small>Named the winner for California’s 51st District by Rep. Sara Jacobs</small></span>
+		</a>
+	</div>
 </section>
 
 <section class="wrap" style="padding-bottom:16px">
