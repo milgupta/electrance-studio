@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Electrance</title>
+<meta name="description" content="Sign in or create a free Electrance account to open the studio.">
+<meta property="og:title" content="Electrance — Make music in your browser">
+<meta property="og:description" content="A full electronic music studio in a browser tab. No installs. No paywall. Built so everyone can play.">
+<meta property="og:image" content="https://electrance.xyz/img/og.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.auth { min-height: 100svh; display: grid; place-items: center; padding: 120px 20px 60px; position: relative; isolation: isolate; }
+.auth::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(45% 50% at 50% 30%, rgba(130,131,255,.35), transparent 70%), radial-gradient(30% 35% at 70% 75%, rgba(11,134,255,.25), transparent 70%); }
+.auth-card { width: min(440px, 100%); border-radius: 32px; background: rgba(18,18,21,.86); border: 1px solid var(--line); backdrop-filter: blur(20px); padding: 36px; box-shadow: 0 40px 120px -30px rgba(11,134,255,.45); }
+.auth-card h1 { font-size: clamp(34px, 5vw, 44px); margin-bottom: 8px; }
+.auth-card .body { font-size: 16px; margin: 0 0 24px; }
+.auth .seg { width: 100%; margin-bottom: 22px; background: rgba(255,255,255,.08); }
+.auth .seg button { flex: 1; border: 0; background: transparent; color: #fff; padding: 11px; border-radius: 11px; font: 500 15px "DM Sans", sans-serif; cursor: pointer; }
+.auth .seg button.on { background: #fff; color: #000; }
+.field { display: grid; gap: 7px; margin-bottom: 14px; }
+.field label { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.75); }
+.field input { height: 50px; border-radius: 14px; border: 1px solid var(--line); background: #0b0b0d; color: #fff; padding: 0 16px; font: 400 16px "DM Sans", sans-serif; }
+.field input:focus { outline: 2px solid var(--mint); outline-offset: 1px; border-color: transparent; }
+.auth .btn-grad { width: 100%; height: 52px; font-size: 17px; margin-top: 8px; }
+.auth .btn-grad[disabled] { opacity: .6; cursor: wait; }
+.msg { min-height: 22px; margin: 14px 0 0; font-size: 14px; font-weight: 500; }
+.msg.err { color: #ff7a8a; }
+.msg.ok { color: var(--mint); }
+.fine { margin-top: 18px; font-size: 13px; color: rgba(255,255,255,.5); text-align: center; }
+.fine a { text-decoration: underline; }
+.hide { display: none; }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+	<a class="logo" href="index.html" aria-label="Electrance home">
+		<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8283ff"/><stop offset="1" stop-color="#0b86ff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		Electrance
+	</a>
+	<button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+	<nav class="nav-links" id="nav-links">
+		<a href="index.html#accessibility">Accessibility <span class="badge">New</span></a>
+		<a href="index.html#features">Features</a>
+		<div class="seg"><a class="on" href="index.html">Creators</a><a href="team.html">About</a></div>
+		<a href="support.html">Support</a>
+		<a href="login.html">Sign in</a>
+		<a class="btn btn-grad" href="studio.html">Open Studio</a>
+	</nav>
+</header>
+
+<main>
+<section class="auth">
+	<div class="auth-card reveal">
+		<p class="eyebrow">Electrance account</p>
+		<h1 id="title">Welcome back</h1>
+		<p class="body" id="sub">Sign in to open your studio.</p>
+		<div class="seg" role="tablist" aria-label="Account">
+			<button type="button" role="tab" id="tab-in" class="on" aria-selected="true">Sign in</button>
+			<button type="button" role="tab" id="tab-up" aria-selected="false">Create account</button>
+		</div>
+		<form id="form" novalidate>
+			<div class="field hide" id="name-field"><label for="name">Name</label><input id="name" name="name" autocomplete="name" placeholder="Your name"></div>
+			<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+			<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required minlength="6" placeholder="At least 6 characters"></div>
+			<button class="btn btn-grad" id="submit" type="submit">Sign in</button>
+			<p class="msg" id="msg" role="status" aria-live="polite"></p>
+		</form>
+		<p class="fine">Free forever. We only store your email and when you sign in. <a href="support.html">Questions?</a></p>
+	</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/site.js"></script>
+<script>
+{
+	const params = new URLSearchParams(location.search);
+	const next = electranceAuth.safeNext(params.get("next"));
+	let mode = params.get("mode") === "signup" ? "up" : "in";
+	const $ = (id) => document.getElementById(id);
+	const msg = (t, kind) => { $("msg").textContent = t; $("msg").className = "msg " + (kind || ""); };
+	function setMode(m) {
+		mode = m;
+		const up = m === "up";
+		$("tab-in").classList.toggle("on", !up); $("tab-up").classList.toggle("on", up);
+		$("tab-in").setAttribute("aria-selected", String(!up)); $("tab-up").setAttribute("aria-selected", String(up));
+		$("name-field").classList.toggle("hide", !up);
+		$("title").textContent = up ? "Create your account" : "Welcome back";
+		$("sub").textContent = up ? "It takes 10 seconds and it is free." : "Sign in to open your studio.";
+		$("submit").textContent = up ? "Create account" : "Sign in";
+		$("password").autocomplete = up ? "new-password" : "current-password";
+		msg("");
+	}
+	$("tab-in").onclick = () => setMode("in");
+	$("tab-up").onclick = () => setMode("up");
+	setMode(mode);
+
+	electranceAuth.session().then((s) => { if (s) location.replace(next); }).catch(() => {});
+
+	$("form").addEventListener("submit", async (e) => {
+		e.preventDefault();
+		const email = $("email").value.trim(), password = $("password").value, name = $("name").value.trim();
+		if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return msg("Enter a valid email address.", "err");
+		if (password.length < 6) return msg("Password needs at least 6 characters.", "err");
+		$("submit").disabled = true;
+		msg(mode === "up" ? "Creating your account…" : "Signing in…");
+		try {
+			if (mode === "up") {
+				const data = await electranceAuth.signUp(email, password, name);
+				if (data.session) { msg("Account created. Opening the studio…", "ok"); location.replace(next); }
+				else { msg("Check your email to confirm your account, then sign in.", "ok"); setMode("in"); }
+			} else {
+				await electranceAuth.signIn(email, password);
+				msg("Signed in. Opening the studio…", "ok");
+				location.replace(next);
+			}
+		} catch (err) {
+			const t = (err && err.message) || "Something went wrong.";
+			msg(/Invalid login/i.test(t) ? "Wrong email or password." : /already registered/i.test(t) ? "That email already has an account. Sign in instead." : t, "err");
+		} finally { $("submit").disabled = false; }
+	});
+}
+</script>
+</body>
+</html>

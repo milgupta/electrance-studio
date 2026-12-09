@@ -4,6 +4,16 @@
 <head>
 	<title>Electrance Studio</title>
 	<link rel="manifest" href="manifest.json">
+	<style id="auth-gate">body{visibility:hidden}</style>
+	<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+	<script src="js/auth.js"></script>
+	<script>
+		electranceAuth.requireSession().then(function (s) {
+			if (!s) return;
+			window.ELECTRANCE_USER = s.user;
+			var g = document.getElementById("auth-gate"); if (g) g.remove();
+		});
+	</script>
 	
 	<!-- Add Google Font -->
 
@@ -526,6 +536,10 @@
 					<span style="margin-left:10px;color:#777;">built on PulseQueue (GPL-3.0)</span>
 					<a href="https://github.com/valent-in/pulseq/#pulsequeue" target="_blank" rel="noopener"
 						title="GitHub" style="font-weight:bold;padding:0 6px;">?</a>
+				</div>
+				<div class="modal-box-block" id="e-account-row">
+					<span id="e-account-email" style="color:#9a9aa3"></span>
+					<button id="button-sign-out" class="button--small" style="float:right">Sign out</button>
 				</div>
 				<div class="modal-box-block">
 					<input type="checkbox" id="input-fullscreen-padding" autocomplete="off">

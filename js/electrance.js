@@ -178,6 +178,11 @@
 		enhanceTabs();
 		addResumeButton();
 		addAssistantButton();
+		const out = document.getElementById("button-sign-out");
+		if (out && window.electranceAuth) out.onclick = () => electranceAuth.signOut();
+		const who = document.getElementById("e-account-email");
+		if (who && window.ELECTRANCE_USER) who.textContent = "Signed in as " + window.ELECTRANCE_USER.email;
+		else if (who && window.electranceAuth) electranceAuth.session().then((s) => { if (s) who.textContent = "Signed in as " + s.user.email; });
 		const share = document.getElementById("button-share-link");
 		if (share) share.onclick = copyShareLink;
 		openFromHash().then((opened) => { if (!opened) showTour(); });
