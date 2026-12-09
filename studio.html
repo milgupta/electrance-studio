@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<title>Electrance Studio</title>
+	<link rel="manifest" href="manifest.json">
+	
+	<!-- Add Google Font -->
+
+	<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#000000">
+	<meta name="description" content="Minimalistic application for creating electronic music. Boost your creativity!">
+	<meta property="og:title" content="Electrance - minimalistic web-app for creating electronic music">
+	<meta property="og:type" content="website">
+	<meta property="og:description"
+		content="Simple and easy to use application for creating electronic music. Boost your creativity!">
+	<meta property="og:image:type" content="image/png">
+	<meta property="og:image:width" content="1710">
+	<meta property="og:image:height" content="873">
+
+		<style>
+			* {
+				padding: 0;
+				margin: 0;
+				color: #d6d6dc;
+			}
+		</style>
+	
+	<style id="bar-separator-style">
+		/* update on bar length set */
+	</style>
+	<style id="colored-rows-style">
+		/* fill from js */
+	</style>
+	<link rel="stylesheet" href="css/elements.css">
+	<link rel="stylesheet" href="css/style.css">
+	<link rel="stylesheet" href="css/table-arrange.css">
+	<link rel="stylesheet" href="css/table-pattern.css">
+	<link rel="stylesheet" href="css/theme.css">
+
+	<script defer src="lib/Tone.js"></script>
+	<script defer src="lib/bufferToWave.js"></script>
+	<script defer src="lib/midi-writer.js"></script>
+
+	<script defer src="js/defaults.js"></script>
+	<script defer src="js/alerts.js"></script>
+	<script defer src="js/misc.js"></script>
+
+	<script defer src="js/synth-param-apply.js"></script>
+	<script defer src="js/synth.js"></script>
+	<script defer src="js/synth-ui.js"></script>
+	<script defer src="js/synth-presets.js"></script>
+	<script defer src="js/synth-helper.js"></script>
+
+	<script defer src="js/pattern.js"></script>
+	<script defer src="js/pattern-ui.js"></script>
+	<script defer src="js/arrange-ui.js"></script>
+
+	<script defer src="js/mid-synth.js"></script>
+	<script defer src="js/scheduler.js"></script>
+	<script defer src="js/scheduler-ui.js"></script>
+
+	<script defer src="js/song-object.js"></script>
+
+	<script defer src="js/reorder-menu.js"></script>
+	<script defer src="js/menu-init.js"></script>
+	<script defer src="js/main.js"></script>
+</head>
+
+<body>
+	<div id="container">
+		<div id="header" class="focus-lock-area notranslate" translate="no">
+			<div id="header-tabs">
+				<a id="e-home-link" href="index.html" title="Back to Electrance home"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="eg" x1="0" x2="1"><stop offset="0" stop-color="#8283ff"/><stop offset="1" stop-color="#0b86ff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#eg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Electrance</span></a>
+				<div id="arrange-tab" class="js-tab tab tab--active">
+					Arrange
+				</div>
+				<div id="pattern-tab" class="js-tab tab">
+					Pattern
+				</div>
+
+				<div class="combined-tabs">
+					<div id="synth-tab" class="js-tab tab">
+						Synth
+					</div>
+					<div id="synth-list-tab" class="js-tab tab">
+						List
+					</div>
+				</div>
+			</div>
+
+			<div id="header-spacer"></div>
+
+			<div id="header-controls">
+				<button id="button-settings-open">C</button>
+				<button id="button-fullscreen">F</button>
+			</div>
+		</div>
+		<div id="main">
+			<div id="arrange-view" class="js-view-container view-container focus-lock-area">
+				<div id="arrange-container">
+					<div class="notranslate" translate="no" id="arrange-main"></div>
+				</div>
+				<div id="arrange-footer" class="footer notranslate" translate="no">
+					<button id="button-add-pattern">+</button>
+					<div class="footer-menu">
+						<button id="button-arrange-play" class="button--play">L</button>
+						<button id="button-arrange-menu-open">•••</button>
+						<div id="song-title-area">
+							[untitled]
+						</div>
+					</div>
+				</div>
+			</div>
+			<div id="pattern-view" class="js-view-container view-container view--hidden focus-lock-area">
+
+				<div id="pattern-container">
+					<div class="notranslate" translate="no" id="pattern-main">
+					</div>
+				</div>
+
+				<div id="pattern-footer" class="footer notranslate" translate="no">
+					<button id="button-add-pattern-layer">+</button>
+
+					<div class="footer-menu">
+						<button id="button-pattern-play" class="button--play">P</button>
+						<button id="button-pattern-menu-open">•••</button>
+						<div id="pattern-name-area"></div>
+					</div>
+				</div>
+			</div>
+
+			<div id="synth-view" class="js-view-container view-container view--hidden focus-lock-area">
+				<div id="synth-main">
+					<div class="bg-oscillator border-osc">
+						<span class="caption-text">Oscillator 1</span>
+						<select class="notranslate" translate="no" id="synth-osc1-type" data-block="js-osc1-block">
+							<option>[none]</option>
+							<option>sine</option>
+							<option>triangle</option>
+							<option>sawtooth</option>
+							<option>square</option>
+						</select>
+						<div class="js-osc1-block">
+							<span>Octave</span>
+							<br>
+							<input type="range" id="synth-osc1-octave" min=-5 max=5 step=1 class="range--10-marks">
+							<br>
+							<span>Detune</span>
+							<button id="synth-osc1-reset-detune" class="button--small">Reset</button>
+							<br>
+							<input type="range" id="synth-osc1-detune" min=-600 max=600 step=5 class="range--12-marks">
+							<br>
+							<span>Level</span>
+							<br>
+							<input type="range" id="synth-osc1-level" min=0 max=1 step=0.01 class="range--4-marks">
+						</div>
+					</div>
+					<div class="bg-oscillator border-osc">
+						<span class="caption-text">Oscillator 2</span>
+						<select class="notranslate" translate="no" id="synth-osc2-type" data-block="js-osc2-block">
+							<option>[none]</option>
+							<option>sine</option>
+							<option>triangle</option>
+							<option>sawtooth</option>
+							<option>square</option>
+						</select>
+						<div class="js-osc2-block">
+							<span>Octave</span>
+							<br>
+							<input type="range" id="synth-osc2-octave" min=-5 max=5 step=1 class="range--10-marks">
+							<br>
+							<span>Detune</span>
+							<button id="synth-osc2-reset-detune" class="button--small">Reset</button>
+							<br>
+							<input type="range" id="synth-osc2-detune" min=-600 max=600 step=5 class="range--12-marks">
+							<br>
+							<span>Level</span>
+							<br>
+							<input type="range" id="synth-osc2-level" min=0 max=1 step=0.01 class="range--4-marks">
+						</div>
+					</div>
+					<div class="bg-oscillator border-osc-third">
+						<span class="caption-text">Oscillator 3</span>
+						<select class="notranslate" translate="no" id="synth-osc3-type" data-block="js-osc3-block">
+							<option>[none]</option>
+							<option>sine</option>
+							<option>triangle</option>
+							<option>sawtooth</option>
+							<option>square</option>
+						</select>
+						<div class="js-osc3-block">
+							<span>Octave</span>
+							<br>
+							<input type="range" id="synth-osc3-octave" min=-5 max=5 step=1 class="range--10-marks">
+							<br>
+							<span>Detune</span>
+							<button id="synth-osc3-reset-detune" class="button--small">Reset</button>
+							<br>
+							<input type="range" id="synth-osc3-detune" min=-600 max=600 step=5 class="range--12-marks">
+							<br>
+							<span>Level</span>
+							<br>
+							<input type="range" id="synth-osc3-level" min=0 max=1 step=0.01 class="range--4-marks">
+						</div>
+					</div>
+					<div class="border-envelope">
+						<select class="notranslate" translate="no" id="synth-envelope-type">
+							<option>exponential</option>
+							<option>linear</option>
+						</select>
+						<span class="envelope-caption">Amplitude Envelope</span>
+						<span>Attack</span>
+						<br>
+						<input type="range" id="synth-envelope-attack" min=0 max=12 step=0.02 class="range--4-marks">
+						<br>
+						<span>Decay</span>
+						<br>
+						<input type="range" id="synth-envelope-decay" min=0 max=12 step=0.02 class="range--4-marks">
+						<br>
+						<span>Sustain</span>
+						<br>
+						<input type="range" id="synth-envelope-sustain" min=0 max=1 step=0.01 class="range--4-marks">
+						<br>
+						<span>Release</span>
+						<br>
+						<input type="range" id="synth-envelope-release" min=0 max=12 step=0.02 class="range--4-marks">
+					</div>
+					<div>
+						<span class="caption-text">Glide</span>
+						<br>
+						<input type="range" id="synth-glide" min=0 max=1 step=0.01 class="range--4-marks">
+						<br>
+						<span class="caption-text">Pan</span>
+						<button id="synth-pan-reset" class="button--small">Reset</button>
+						<br>
+						<input type="range" id="synth-pan" min=-1 max=1 step=0.01 class="range--10-marks">
+					</div>
+					<div class="bg-filter border-filter">
+						<span class="caption-text">Filter</span>
+						<select class="notranslate" translate="no" id="synth-filter-type" data-block="js-filter-block">
+							<option>[none]</option>
+							<option>lowpass</option>
+							<option>highpass</option>
+							<option>bandpass</option>
+						</select>
+						<div class="js-filter-block">
+							<span>Frequency</span>
+							<br>
+							<input type="range" id="synth-filter-frequency" min=0 max=5 step=0.02
+								class="range--5-marks">
+							<br>
+							<span>Peak</span>
+							<br>
+							<input type="range" id="synth-filter-quality" min=0 max=50 step=0.1 class="range--4-marks">
+						</div>
+					</div>
+					<div class="bg-noise">
+						<span class="caption-text">Noise</span>
+						<select class="notranslate" translate="no" id="synth-noise-type" data-block="js-noise-block">
+							<option>[none]</option>
+							<option>white</option>
+							<option>pink</option>
+							<option>brown</option>
+						</select>
+						<div class="js-noise-block">
+							<span>Level</span>
+							<br>
+							<input type="range" id="synth-noise-level" min=0 max=1 step=0.01 class="range--4-marks">
+						</div>
+					</div>
+					<div>
+						<span class="caption-text">Amplifier</span>
+						<br>
+						<span>Gain</span>
+						<br>
+						<input type="range" id="synth-amplifier-gain" min=0 max=1.2 step=0.01 class="range--volume">
+					</div>
+
+					<div class="block-spacer">
+						Modulation
+					</div>
+
+					<div class="bg-modulation-osc border-osc-mod">
+						<span class="caption-text">OSC 1 mod. input</span>
+						<select class="notranslate" translate="no" id="synth-osc1-mod-input"
+							data-block="js-modosc1-block">
+							<option>[none]</option>
+							<option>lfo1</option>
+							<option>lfo2</option>
+							<option>envelopeMod</option>
+							<option>osc2</option>
+							<option>osc3</option>
+							<option>noise</option>
+						</select>
+						<div class="js-modosc1-block">
+							<span>Intensity</span>
+							<br>
+							<input type="range" id="synth-osc1-mod-value" min=-6 max=6 step=0.02 class="range--8-marks">
+						</div>
+					</div>
+					<div class="bg-modulation-osc border-osc-mod">
+						<span class="caption-text">OSC 2 mod. input</span>
+						<select class="notranslate" translate="no" id="synth-osc2-mod-input"
+							data-block="js-modosc2-block">
+							<option>[none]</option>
+							<option>lfo1</option>
+							<option>lfo2</option>
+							<option>envelopeMod</option>
+							<option>osc3</option>
+							<option>noise</option>
+						</select>
+						<div class="js-modosc2-block">
+							<span>Intensity</span>
+							<br>
+							<input type="range" id="synth-osc2-mod-value" min=-6 max=6 step=0.02 class="range--8-marks">
+						</div>
+					</div>
+					<div class="bg-modulation-filt border-filter-mod">
+						<span class="caption-text">Filter mod. input</span>
+						<select class="notranslate" translate="no" id="synth-filter-mod-input"
+							data-block="js-modfilt-block">
+							<option>[none]</option>
+							<option>lfo1</option>
+							<option>lfo2</option>
+							<option>envelopeMod</option>
+						</select>
+						<div class="js-modfilt-block">
+							<span>Intensity</span>
+							<br>
+							<input type="range" id="synth-filter-mod-value" min=-5 max=5 step=0.02
+								class="range--10-marks">
+						</div>
+					</div>
+					<div class="bg-modulation-amp border-amp-mod">
+						<span class="caption-text">AMP mod. input</span>
+						<select class="notranslate" translate="no" id="synth-amplifier-mod-input"
+							data-block="js-modamp-block">
+							<option>[none]</option>
+							<option>lfo1</option>
+							<option>lfo2</option>
+							<option>envelopeMod</option>
+							<option>osc1</option>
+							<option>osc2</option>
+							<option>noise</option>
+						</select>
+						<div class="js-modamp-block">
+							<span>Intensity</span>
+							<br>
+							<input type="range" id="synth-amplifier-mod-value" min=-1 max=1 step=0.01
+								class="range--8-marks">
+						</div>
+					</div>
+					<div class="bg-lfo">
+						<span class="caption-text">LFO 1</span>
+						<select class="notranslate" translate="no" id="synth-lfo1-type" data-block="js-lfo1-block">
+							<option>[none]</option>
+							<option>sine</option>
+							<option>triangle</option>
+							<option>sawtooth</option>
+							<option>square</option>
+						</select>
+						<label for="synth-lfo1-sync" class="js-lfo1-block">BPM sync</label>
+						<input type="checkbox" id="synth-lfo1-sync" class="js-lfo1-block">
+						<div class="js-lfo1-block">
+							<span>Frequency</span>
+							<br>
+							<input type="range" id="synth-lfo1-frequency" min=0 max=12 step=0.01 class="range--4-marks">
+						</div>
+						<span class="caption-text">LFO 2</span>
+						<select class="notranslate" translate="no" id="synth-lfo2-type" data-block="js-lfo2-block">
+							<option>[none]</option>
+							<option>sine</option>
+							<option>triangle</option>
+							<option>sawtooth</option>
+							<option>square</option>
+						</select>
+						<div class="js-lfo2-block">
+							<span>Frequency</span>
+							<br>
+							<input type="range" id="synth-lfo2-frequency" min=0 max=12 step=0.01 class="range--4-marks">
+						</div>
+					</div>
+					<div class="bg-adsr border-mod-envelope">
+						<select class="notranslate" translate="no" id="synth-mod-envelope-type"
+							data-block="js-modenv-block">
+							<option>[none]</option>
+							<option>exponential</option>
+							<option>linear</option>
+						</select>
+						<span class="envelope-caption">Modulation Envelope</span>
+						<span class="js-modenv-block">Attack</span>
+						<div class="js-modenv-block">
+							<input type="range" id="synth-mod-envelope-attack" min=0 max=12 step=0.02
+								class="range--4-marks">
+							<br>
+							<span>Decay</span>
+							<br>
+							<input type="range" id="synth-mod-envelope-decay" min=0 max=12 step=0.02
+								class="range--4-marks">
+							<br>
+							<span>Sustain</span>
+							<br>
+							<input type="range" id="synth-mod-envelope-sustain" min=0 max=1 step=0.01
+								class="range--4-marks">
+							<br>
+							<span>Release</span>
+							<br>
+							<input type="range" id="synth-mod-envelope-release" min=0 max=12 step=0.02
+								class="range--4-marks">
+						</div>
+					</div>
+
+					<div class="block-spacer fx-spacer">
+						FX
+					</div>
+
+					<div class="bg-effect">
+						<span class="caption-text">Effect</span>
+						<select class="notranslate" translate="no" id="synth-fx-type" data-block="js-fx-block">
+							<option>[none]</option>
+							<option>chorus</option>
+							<option>delay</option>
+							<option>distort</option>
+							<option>panner</option>
+							<option>phaser</option>
+							<option>pingpong</option>
+							<option>reverb</option>
+							<option>stereo</option>
+							<option>tremolo</option>
+							<option>vibrato</option>
+						</select>
+						<div class="js-fx-block">
+							<span>Amount (Depth)</span>
+							<br>
+							<input type="range" id="synth-fx-amount" min=0 max=1 step=0.002 class="range--4-marks">
+							<br>
+							<span id="synth-fx-rate-span">Delay (Speed)</span>
+							<input type="checkbox" id="synth-fx-sync" style="position:relative">
+							<label id="synth-fx-sync-label" for="synth-fx-sync">BPM sync</label>
+							<input type="range" id="synth-fx-rate" min=0 max=1 step=0.002 class="range--3-marks">
+							<br>
+							<span>Dry-Wet</span>
+							<br>
+							<input type="range" id="synth-fx-wet" min=0 max=1 step=0.002 class="range--4-marks">
+						</div>
+					</div>
+				</div>
+
+				<div id="synth-footer">
+					<div id="piano-container-outer">
+						<div class="notranslate" translate="no" id="piano-container"></div>
+					</div>
+					<div id="synth-footer-controls">
+						<div class="div-mute-controls">
+							<button id="button-synth-mute" class="button--small">Mute</button>
+						</div>
+						<button id="button-piano-show">^</button>
+						<button id="button-synth-menu-open">•••</button>
+						<div class="notranslate" translate="no" id="synth-name-area"></div>
+					</div>
+				</div>
+			</div>
+
+			<div id="synth-list-view" class="js-view-container view-container view--hidden focus-lock-area">
+				<div class="notranslate" translate="no" id="synth-list-main"></div>
+				<div id="synth-list-footer" class="footer">
+					<button id="button-add-synth">+</button>
+					<button id="button-mixer-menu-open">Mix</button>
+					<div id="synth-list-caption-area"></div>
+				</div>
+			</div>
+
+		</div>
+
+		<div id="startup-modal-menu" class="modal-container js-noskip">
+			<div class="modal-box" id="startup-menu-box">
+				<div class="modal-box-block notranslate" translate="no">
+					<span class="app-title-electrance">Electrance</span>
+					<div id="app-icons">
+						
+					</div>
+				</div>
+
+				<div class="modal-box-block" id="startup-loading-title">
+					Loading...
+				</div>
+
+				<div class="modal-box-block nodisplay" id="startup-menu">
+					<div class="startup-menu-entry" id="button-new-track">New Track</div>
+					<div class="startup-menu-entry" id="button-import-track">
+						<input type="file" accept=".json" id="input-import-track" class="js-request-focus">
+						<span>Open</span>
+						<div class="dragshade"></div>
+					</div>
+					<div class="startup-menu-entry highlight-violet" id="button-demo-track">Demo</div>
+				</div>
+			</div>
+		</div>
+
+		<div id="demo-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block notranslate" translate="no" id="demo-list-container"></div>
+
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-demo-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="loading-modal" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					Loading...
+				</div>
+			</div>
+		</div>
+
+		<div id="settings-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block notranslate" translate="no">
+					<span style="font-weight:600">Electrance Studio</span>
+					<span style="margin-left:10px;color:#777;">built on PulseQueue (GPL-3.0)</span>
+					<a href="https://github.com/valent-in/pulseq/#pulsequeue" target="_blank" rel="noopener"
+						title="GitHub" style="font-weight:bold;padding:0 6px;">?</a>
+				</div>
+				<div class="modal-box-block">
+					<input type="checkbox" id="input-fullscreen-padding" autocomplete="off">
+					<label for="input-fullscreen-padding">Fullscreen + spacing</label>
+				</div>
+				<div class="modal-box-block">
+					<input type="checkbox" id="input-more-velosteps" autocomplete="off">
+					<label for="input-more-velosteps">More velocity steps</label>
+				</div>
+				<div class="modal-box-block">
+					<button id="button-context-resume">Sound Fix</button>
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-reset-app" class="highlight-pink">Title&sol;Reset</button>
+					<button id="button-settings-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="arrange-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<table>
+					<tr>
+						<td>
+							Song title
+						</td>
+						<td>
+							<input type="text" id="input-song-title">
+						</td>
+					</tr>
+					<tr>
+						<td>
+							BPM
+						</td>
+						<td>
+							<input type="number" id="input-bpm-value">
+							<button id="button-bpm-set" tabindex="-1">Set</button>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							Steps in bar
+						</td>
+						<td>
+							<input type="number" id="input-steps-value">
+							<button id="button-steps-set" tabindex="-1">Set</button>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							Additional
+						</td>
+						<td>
+							<button id="button-additional-menu-open">Edit</button>
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<!--spacer-->
+						</td>
+					</tr>
+					<tr>
+						<td>
+							Project file:
+						</td>
+						<td>
+							<a href="" id="link-song-download">Download JSON</a>
+						</td>
+					</tr>
+				</table>
+
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-export-menu-open">Export WAV</button>
+					<button id="button-midi-menu-open">MIDI</button>
+					<button id="button-arrange-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="export-modal-menu" class="modal-container nodisplay js-noskip">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					<span>Export audio</span>
+					<input type="number" id="input-render-length" style="width: 70px;">
+					<span class="dim-text">sec.</span>
+					<button id="button-render" class="js-request-focus">Start</button>
+				</div>
+				<div class="modal-box-block nodisplay" id="export-menu-result-container">
+					<div id="export-ongoing-container">
+						<span>Rendering...</span>
+						<span class="dim-text">May take some time.</span>
+						<div id="export-progress-anim" class="progress-animation"></div>
+					</div>
+					<div id="wav-link-container">
+						<a id="link-wav-download">Download WAV</a>
+					</div>
+				</div>
+				<div class="modal-box-block modal-box-footer" id="export-menu-close-container">
+					<button id="button-export-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="midi-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					<span>Export MIDI</span>
+				</div>
+				<div class="modal-box-block">
+					<span class="dim-text">Velocity curve</span>
+					<select id="select-velocity-scale" autocomplete="off">
+						<option>Exponential</option>
+						<option>Linear</option>
+						<option>Flat (127)</option>
+					</select>
+				</div>
+				<div class="modal-box-block">
+					<input type="checkbox" id="input-export-glide" autocomplete="off" checked>
+					<label for="input-export-glide" class="dim-text">Note overlap for glide&sol;legato</label>
+				</div>
+				<div class="modal-box-block">
+					<input type="checkbox" id="input-export-expand" autocomplete="off">
+					<label for="input-export-expand" class="dim-text">Expand short notes to 16th</label>
+				</div>
+				<div class="modal-box-block">
+					<div>
+						<a id="link-midi-download" href="">Download MIDI</a>
+					</div>
+				</div>
+				<div class="modal-box-block modal-box-footer" id="export-menu-close-container">
+					<button id="button-midi-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="additional-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<table id="additional-table">
+					<tr>
+						<td>
+							Swing
+						</td>
+						<td id="swing-value-cell" class="values-cell">
+						</td>
+					</tr>
+					<tr>
+						<td></td>
+						<td>
+							<input id="range-swing-amount" type="range" min=0 max=100 step=5 class="range--4-marks">
+						</td>
+					</tr>
+					<tr>
+						<td>
+							<!--spacer-->
+						</td>
+					</tr>
+					<tr>
+						<td>
+							Compressor
+						</td>
+						<td id="compressor-values-cell" class="values-cell">
+						</td>
+					</tr>
+					<tr>
+						<td class="dimmed-cell">
+							Threshold
+						</td>
+						<td>
+							<input id="range-compressor-threshold" type="range" min=0 max=100 step=1
+								class="range--4-marks">
+						</td>
+					</tr>
+					<tr>
+						<td class="dimmed-cell">
+							Ratio
+						</td>
+						<td>
+							<input id="range-compressor-ratio" type="range" min=1 max=19 step=1 class="range--3-marks">
+						</td>
+					</tr>
+				</table>
+
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-reset-additional" class="button--small">Reset</button>
+					<button id="button-additional-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="column-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div id="timers-area" class="modal-box-block">
+				</div>
+				<div class="modal-box-block">
+					<button id="button-insert-columns" style="margin-right: 4px; float:left;">Insert columns</button>
+					<button id="button-remove-columns" style="margin-left: 4px; float:right;">Delete columns</button>
+				</div>
+				<div class="modal-box-block">
+					<div class="modal-box-inline">
+						<input type=number id="input-loop-bars" style="width:2rem" autocomplete="off" value="1">
+						<span>bar loop</span>
+						<button id="button-loop-play">Play</button>
+					</div>
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-column-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="pattern-reorder-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box scrollable-modal notranslate" translate="no">
+				<div class="modal-box-block" id="pattern-list-container">
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-sort-patterns-asc" class="button--small">Asc.</button>
+					<button id="button-sort-patterns-desc" class="button--small">Desc.</button>
+					<button id="button-reorder-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="pattern-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<table>
+					<tr>
+						<td>
+							Pattern name
+						</td>
+						<td>
+							<input type="text" id="input-pattern-name">
+						</td>
+					</tr>
+
+					<tr>
+						<td>
+							Length (bars)
+						</td>
+						<td>
+							<input type="number" id="input-pattern-length">
+							<button id="button-pattern-length-set" tabindex="-1">Set</button>
+						</td>
+					</tr>
+
+					<tr>
+						<td style="text-align:right">
+							<button class="button--shadowed notranslate" translate="no"
+								id="button-color-select">color</button>
+						</td>
+						<td>
+							<button id="button-copy-pattern">Copy Ptrn</button>
+							<button id="button-delete-pattern">Delete Ptrn</button>
+						</td>
+					</tr>
+
+					<tr>
+						<td>
+							<!--spacer-->
+						</td>
+					</tr>
+
+					<tr>
+						<td style="text-align:right">
+							Synth&sol;Layer
+						</td>
+						<td>
+							<button id="button-synth-select" class="notranslate" translate="no">[none]</button>
+						</td>
+					</tr>
+
+					<tr>
+						<td></td>
+						<td>
+							<button id="button-fade-layer">Fade</button>
+							<button id="button-delete-layer">Delete Layer</button>
+						</td>
+					</tr>
+				</table>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-pattern-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="synth-select-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					<div>
+						<span>Select Instrument</span>
+					</div>
+					<div id="menu-synth-list-container" class="notranslate" translate="no"></div>
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-synth-select-close" class="button-modal-bottom">Cancel</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="color-select-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					Select pattern color
+				</div>
+				<div class="modal-box-block notranslate" translate="no" id="color-list-container">
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-color-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="fade-layer-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div class="modal-box-block">
+					Modify layer volumes
+				</div>
+				<div class="modal-box-block">
+					<span>start</span>
+					<input type="number" id="input-fade-start" class="js-request-focus" style="width:3rem">
+					<span class="dim-text">&percnt;</span>
+
+					<span style="margin-left:1.5rem">end</span>
+					<input type="number" id="input-fade-end" style="width:3rem">
+					<span class="dim-text">&percnt;</span>
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-apply-fade" class="button-modal-bottom js-request-focus notranslate"
+						translate="no">OK</button>
+					<button id="button-fade-menu-close" class="button-modal-bottom">Cancel</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="synth-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box">
+				<div id="synth-name-container" class="modal-box-block">
+					<span>Synth name</span>
+					<input type="text" id="input-synth-name">
+				</div>
+				<div class="modal-box-block">
+					<button id="button-copy-synth">Copy Synth</button>
+					<button id="button-delete-synth">Delete Synth</button>
+					<select id="select-synth-preset" class="notranslate" translate="no">
+						<option disabled hidden>Preset</option>
+					</select>
+				</div>
+				<div class="modal-box-block">
+					<div id="button-import-synth" class="button">
+						<input type="file" accept=".json" id="input-import-synth">
+						<span>Import</span>
+						<div class="dragshade"></div>
+					</div>
+					<a id="link-synth-export" href="">Export</a>
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-synth-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="mixer-modal-menu" class="modal-container nodisplay">
+			<div class="modal-box scrollable-modal">
+				<div class="modal-box-block notranslate" translate="no" id="mixer-list-container">
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<div class="div-mute-controls-modal">
+						<button id="button-mute-all" class="button--small">Mute all</button>
+						<button id="button-unmute-all" class="button--small">Unmute</button>
+					</div>
+					<button id="button-mixer-menu-close" class="button-modal-bottom">Close</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="modal-alert" class="modal-container nodisplay">
+			<div class="modal-box modal-alert-box">
+				<div class="modal-box-block" id="modal-alert-message">
+				</div>
+				<div class="modal-box-block" id="input-area-modal-alert">
+					<input type="text" id="input-modal-alert" class="js-request-focus">
+				</div>
+				<div class="modal-box-block modal-box-footer">
+					<button id="button-alert-ok" class="button-modal-bottom js-request-focus notranslate"
+						translate="no">OK</button>
+					<button id="button-alert-cancel" class="button-modal-bottom">Cancel</button>
+				</div>
+			</div>
+		</div>
+		<script type="text/javascript">
+			(function(d, t) {
+				var v = d.createElement(t), s = d.getElementsByTagName(t)[0];
+				v.onload = function() {
+				  window.voiceflow.chat.load({
+					verify: { projectID: '666f5628f5e588b7a4a1557b' },
+					url: 'https://general-runtime.voiceflow.com',
+					versionID: 'production'
+				  });
+				}
+				v.src = "https://cdn.voiceflow.com/widget/bundle.mjs"; v.type = "text/javascript"; s.parentNode.insertBefore(v, s);
+			})(document, 'script');
+		  </script>
+ 
+		<div id="toast-alert" class="toast-container nodisplay">
+			<div id="toast-box"></div>
+		</div>
+
+	</div>
+
+</body>
+
+</html>

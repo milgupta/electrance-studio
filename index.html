@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrance — Make music in your browser</title>
+<meta name="description" content="Electrance is a free electronic music studio that runs in your browser. Arrange, sequence, design synths and export WAV or MIDI — no installs, built to be accessible.">
+<meta property="og:title" content="Electrance — Make music in your browser">
+<meta property="og:description" content="A full electronic music studio in a browser tab. No installs. No paywall. Built so everyone can play.">
+<meta property="og:image" content="https://electrance.xyz/img/og.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<style>
+/* Hero */
+.hero { position: relative; min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 120px 20px 40px; overflow: hidden; isolation: isolate; }
+.hero-bg { position: absolute; inset: 0; z-index: -1;
+	background:
+		radial-gradient(60% 50% at 50% 62%, rgba(11,134,255,.35), transparent 70%),
+		radial-gradient(40% 40% at 22% 30%, rgba(130,131,255,.28), transparent 70%),
+		radial-gradient(35% 35% at 82% 25%, rgba(0,255,170,.12), transparent 70%),
+		#000; }
+.hero-bg::after { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.08) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(70% 60% at 50% 40%, #000, transparent); }
+.hero-copy { max-width: 900px; }
+.hero .lede { max-width: 560px; margin: 18px auto 0; }
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 34px; }
+.device { position: relative; margin: 56px auto 0; width: min(1100px, 100%); perspective: 1600px; }
+.device-screen { border-radius: 22px; padding: 10px; background: linear-gradient(180deg, #2a2a30, #0c0c0e); box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 60px 120px -20px rgba(11,134,255,.45), 0 30px 60px rgba(0,0,0,.7); transform: rotateX(18deg) scale(.96); transform-origin: 50% 100%; transition: transform 1.2s cubic-bezier(.2,.7,.1,1); }
+.device.in .device-screen { transform: rotateX(4deg) scale(1); }
+.device-screen img { border-radius: 14px; width: 100%; aspect-ratio: 1600/633; object-fit: cover; object-position: left top; background: #111; }
+.device-bar { display: flex; gap: 6px; padding: 4px 6px 10px; }
+.device-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a3a40; }
+.playhead { position: absolute; top: 46px; bottom: 12px; left: 12%; width: 2px; background: var(--mint); box-shadow: 0 0 14px var(--mint); animation: sweep 6s linear infinite; border-radius: 2px; }
+@keyframes sweep { from { left: 9%; } to { left: 96%; } }
+
+/* Scroll story */
+.story { position: relative; }
+.story-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 6vw; max-width: 1300px; margin: 0 auto; padding: 0 max(4vw, 20px); }
+.steps .step { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; max-width: 470px; opacity: .25; transition: opacity .5s ease; }
+.steps .step.active { opacity: 1; }
+.steps .step .body { margin-top: 22px; max-width: 400px; }
+.step-img-m { display: none; }
+.stage { position: sticky; top: 0; height: 100vh; display: flex; align-items: center; }
+.stage-frame { position: relative; width: 100%; aspect-ratio: 4/3.4; border-radius: 28px; background: #0b0b0d; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 40px 120px -30px rgba(130,131,255,.6); overflow: hidden; }
+.stage-frame::before { content: ""; position: absolute; inset: -30%; background: radial-gradient(40% 40% at 50% 50%, rgba(130,131,255,.35), transparent 70%); z-index: 0; transition: background .6s ease; }
+.stage-frame[data-step="1"]::before { background: radial-gradient(40% 40% at 50% 50%, rgba(11,134,255,.4), transparent 70%); }
+.stage-frame[data-step="2"]::before { background: radial-gradient(40% 40% at 50% 50%, rgba(0,255,170,.22), transparent 70%); }
+.stage-frame[data-step="3"]::before { background: radial-gradient(40% 40% at 50% 50%, rgba(255,92,180,.3), transparent 70%); }
+.shot { position: absolute; inset: 24px; z-index: 1; display: grid; place-items: center; opacity: 0; transform: scale(.97); transition: opacity .6s ease, transform .6s ease; }
+.shot.on { opacity: 1; transform: none; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: left top; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.export-card { width: min(420px, 90%); border-radius: 22px; background: #141417; border: 1px solid var(--line); padding: 26px; text-align: left; box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.export-card h4 { margin: 0 0 4px; font-size: 20px; letter-spacing: -0.03em; }
+.export-card p { margin: 0 0 18px; color: var(--dim); font-size: 14px; }
+.export-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: #1c1c21; margin-top: 10px; font-weight: 500; }
+.export-row b { font-size: 12px; letter-spacing: .14em; color: var(--mint); }
+.progress { height: 6px; border-radius: 6px; background: #26262b; margin-top: 18px; overflow: hidden; }
+.progress i { display: block; height: 100%; width: 70%; background: var(--grad); border-radius: 6px; animation: load 2.6s ease-in-out infinite; }
+@keyframes load { 0% { width: 8%; } 80%, 100% { width: 100%; } }
+.dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 14px; padding: 12px 8px; border-radius: 20px; background: rgba(255,255,255,.06); z-index: 20; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.dots.show { opacity: 1; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255,255,255,.3); transition: background .3s ease; }
+.dots i.on { background: var(--mint); }
+@media (max-width: 900px) {
+	.story-grid { grid-template-columns: 1fr; }
+	.stage, .dots { display: none; }
+	.steps .step { min-height: 0; opacity: 1; padding: 56px 0; max-width: none; }
+	.step-img-m { display: block; margin-top: 28px; border-radius: 20px; overflow: hidden; background: #0b0b0d; box-shadow: 0 0 0 1px var(--line), 0 30px 80px -30px rgba(130,131,255,.6); padding: 14px; }
+	.step-img-m img { border-radius: 10px; margin: 0 auto; max-height: 420px; }
+}
+
+/* Bento */
+.bento-head { margin-bottom: 56px; }
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.card { position: relative; border-radius: var(--radius); padding: 40px; overflow: hidden; min-height: 420px; display: flex; flex-direction: column; }
+.card h3 { max-width: 420px; }
+.card .body { margin-top: 14px; max-width: 420px; }
+.c-white { grid-column: span 5; background: #fff; color: #000; }
+.c-white .body { color: rgba(0,0,0,.6); }
+.c-blue { grid-column: span 7; background: var(--blue); }
+.c-blue .body { color: rgba(255,255,255,.82); }
+.c-dark { grid-column: span 7; background: #121215; border: 1px solid var(--line); }
+.c-dark2 { grid-column: span 5; background: #121215; border: 1px solid var(--line); }
+.card .art { margin-top: auto; padding-top: 28px; }
+.hand { width: 100%; max-width: 320px; margin: 0 auto; }
+.hand circle { fill: var(--blue); }
+.hand line { stroke: rgba(0,0,0,.25); stroke-width: 2; }
+.hand .tip { fill: #00c785; animation: pulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes pulse { 50% { transform: scale(1.5); } }
+.chat { display: grid; gap: 10px; max-width: 420px; margin-left: auto; }
+.bubble { padding: 14px 18px; border-radius: 20px; font-weight: 500; font-size: 16px; line-height: 1.35; max-width: 85%; }
+.bubble.me { background: rgba(255,255,255,.2); justify-self: end; border-bottom-right-radius: 6px; }
+.bubble.ai { background: #fff; color: #0a0a0a; border-bottom-left-radius: 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 14px; background: #1d1d22; border: 1px solid var(--line); font-weight: 500; font-size: 15px; }
+.chip b { color: var(--mint); font-size: 12px; letter-spacing: .12em; }
+.synth-art { border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+@media (max-width: 900px) { .c-white, .c-blue, .c-dark, .c-dark2 { grid-column: 1 / -1; } .card { padding: 28px; min-height: 0; } }
+
+/* Big number */
+.light { background: #fff; color: #000; border-radius: 48px 48px 0 0; }
+.big { font-size: clamp(96px, 16vw, 200px); font-weight: 600; letter-spacing: -0.07em; line-height: .95; margin: 8px 0 22px; }
+.proof { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 22px 40px; }
+.proof div { text-align: center; }
+.proof strong { display: block; font-size: 22px; letter-spacing: -0.03em; }
+.proof span { font-size: 14px; color: rgba(0,0,0,.6); font-weight: 500; }
+.proof hr { width: 1px; height: 36px; border: 0; background: rgba(0,0,0,.15); margin: 0; }
+@media (max-width: 600px) { .proof hr { display: none; } .proof { gap: 18px 28px; } }
+.quotes { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 56px max(4vw, 20px) 8px; scrollbar-width: none; }
+.quotes::-webkit-scrollbar { display: none; }
+.quote { flex: 0 0 min(380px, 82vw); scroll-snap-align: start; border-radius: 28px; border: 1px solid rgba(0,0,0,.08); padding: 28px; min-height: 210px; display: flex; flex-direction: column; justify-content: space-between; font-size: 19px; line-height: 1.35; letter-spacing: -0.01em; }
+.quote small { font-size: 14px; color: rgba(0,0,0,.5); }
+
+/* Use cases carousel */
+.cases { background: #000; border-radius: 48px 48px 0 0; margin-top: -48px; position: relative; }
+.rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 48px max(4vw, 20px) 12px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.case { position: relative; flex: 0 0 min(440px, 84vw); height: 420px; scroll-snap-align: start; border-radius: 30px; overflow: hidden; padding: 34px; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; }
+.case h3 { font-size: 30px; max-width: 340px; }
+.case p { margin: 0; font-weight: 500; color: rgba(255,255,255,.8); max-width: 330px; }
+.case img { position: absolute; z-index: -1; right: -20%; bottom: -10%; width: 120%; opacity: .5; transform: rotate(-8deg); border-radius: 16px; }
+.case::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.65)); }
+.k1 { background: linear-gradient(150deg, #3b2bd1, #0b86ff); }
+.k2 { background: linear-gradient(150deg, #0a6b55, #00b386); }
+.k3 { background: linear-gradient(150deg, #a3207a, #ff5cb4); }
+.k4 { background: linear-gradient(150deg, #1c1c24, #4a4a5c); }
+.k5 { background: linear-gradient(150deg, #b25a00, #ffb000); }
+.rail-nav { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+.rail-nav button { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: #111; color: #fff; font-size: 20px; cursor: pointer; }
+.rail-nav button:hover { background: #1d1d22; }
+
+/* Final CTA */
+.cta { text-align: center; padding: clamp(90px, 12vw, 160px) 20px; position: relative; overflow: hidden; isolation: isolate; }
+.cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 50% 100%, rgba(11,134,255,.45), transparent 70%); }
+.cta .hero-actions { margin-top: 30px; }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+	<a class="logo" href="index.html" aria-label="Electrance home">
+		<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8283ff"/><stop offset="1" stop-color="#0b86ff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		Electrance
+	</a>
+	<button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+	<nav class="nav-links" id="nav-links">
+		<a href="#accessibility">Accessibility <span class="badge">New</span></a>
+		<a href="#features">Features</a>
+		<div class="seg"><a class="on" href="index.html">Creators</a><a href="team.html">About</a></div>
+		<a href="support.html">Support</a>
+		<a class="btn btn-grad" href="studio.html">Open Studio</a>
+	</nav>
+</header>
+
+<main>
+<section class="hero">
+	<div class="hero-bg" aria-hidden="true"></div>
+	<div class="hero-copy">
+		<h1 class="reveal">Make music<br>right in a tab</h1>
+		<p class="lede reveal">A full electronic music studio in your browser. No installs. No paywall. Built so everyone can play.</p>
+		<div class="hero-actions reveal">
+			<a class="btn btn-pill" href="studio.html">
+				<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+				<span><small>Free, right now</small>Open the Studio</span>
+			</a>
+			<a class="btn btn-pill" href="https://youtu.be/RopHyYvdfTM" target="_blank" rel="noopener">
+				<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.5v5l4-2.5z" fill="#fff"/></svg>
+				<span><small>2 minutes</small>Watch the demo</span>
+			</a>
+		</div>
+		<div class="device reveal" id="device">
+			<div class="device-screen">
+				<div class="device-bar" aria-hidden="true"><i></i><i></i><i></i></div>
+				<img src="img/shots/arrange.webp" width="1600" height="633" alt="The Electrance arranger with a demo song laid out across colored pattern blocks" fetchpriority="high">
+			</div>
+			<div class="playhead" aria-hidden="true"></div>
+		</div>
+	</div>
+</section>
+
+<section class="story" id="features" aria-label="How Electrance works">
+	<div class="story-grid">
+		<div class="steps">
+			<article class="step" data-i="0">
+				<p class="eyebrow">Arrange</p>
+				<h2>Build a whole song<br>in one view</h2>
+				<p class="body">Drop patterns onto a grid of bars, loop sections and hear the full track play back instantly. No timeline gymnastics.</p>
+				<div class="step-img-m"><img src="img/shots/story-arrange.webp" alt="Arranger view" loading="lazy"></div>
+			</article>
+			<article class="step" data-i="1">
+				<p class="eyebrow">Sequence</p>
+				<h2>Draw melodies<br>note by note</h2>
+				<p class="body">A piano-roll sequencer with layers and velocity. Tap a cell to place a note, drag to stretch it, hit play.</p>
+				<div class="step-img-m"><img src="img/shots/pattern.webp" alt="Pattern sequencer view" loading="lazy"></div>
+			</article>
+			<article class="step" data-i="2">
+				<p class="eyebrow">Sound design</p>
+				<h2>Shape any sound<br>you can imagine</h2>
+				<p class="body">Three oscillators, noise, filters, envelopes, two LFOs and effects. Start from a preset or build from scratch.</p>
+				<div class="step-img-m"><img src="img/shots/story-synth.webp" alt="Synth editor view" loading="lazy"></div>
+			</article>
+			<article class="step" data-i="3">
+				<p class="eyebrow">Export</p>
+				<h2>Take your track<br>anywhere</h2>
+				<p class="body">Render a WAV to share, export MIDI for your DAW, or save the project file and keep going tomorrow.</p>
+			</article>
+		</div>
+		<div class="stage" aria-hidden="true">
+			<div class="stage-frame" id="stage" data-step="0">
+				<div class="shot on"><img src="img/shots/story-arrange.webp" alt=""></div>
+				<div class="shot"><img src="img/shots/story-pattern.webp" alt=""></div>
+				<div class="shot"><img src="img/shots/story-synth.webp" alt=""></div>
+				<div class="shot">
+					<div class="export-card">
+						<h4>Export audio</h4>
+						<p>my-first-track · 2:14 · 120 BPM</p>
+						<div class="export-row">Download WAV <b>44.1 kHz</b></div>
+						<div class="export-row">Export MIDI <b>6 tracks</b></div>
+						<div class="export-row">Save project <b>.json</b></div>
+						<div class="progress"><i></i></div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<div class="dots" id="dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+</section>
+
+<section class="band" id="accessibility">
+	<div class="wrap">
+		<div class="bento-head center reveal">
+			<p class="eyebrow">Built for everyone</p>
+			<h2>A studio that<br>meets you where you are</h2>
+		</div>
+		<div class="bento">
+			<article class="card c-white reveal">
+				<p class="eyebrow blue">Accessibility</p>
+				<h3>Play with your hands, not just a mouse.</h3>
+				<p class="body">Gesture-controlled virtual keyboard and mouse, powered by computer vision, for musicians with limited mobility.</p>
+				<div class="art">
+					<svg class="hand" viewBox="0 0 300 220" aria-hidden="true">
+						<g>
+							<line x1="150" y1="200" x2="110" y2="150"/><line x1="110" y1="150" x2="80" y2="110"/><line x1="80" y1="110" x2="60" y2="80"/>
+							<line x1="150" y1="200" x2="135" y2="120"/><line x1="135" y1="120" x2="130" y2="70"/><line x1="130" y1="70" x2="128" y2="30"/>
+							<line x1="150" y1="200" x2="165" y2="118"/><line x1="165" y1="118" x2="170" y2="65"/><line x1="170" y1="65" x2="172" y2="22"/>
+							<line x1="150" y1="200" x2="190" y2="125"/><line x1="190" y1="125" x2="205" y2="82"/><line x1="205" y1="82" x2="212" y2="48"/>
+							<line x1="150" y1="200" x2="210" y2="150"/><line x1="210" y1="150" x2="235" y2="120"/><line x1="235" y1="120" x2="250" y2="98"/>
+						</g>
+						<circle cx="150" cy="200" r="7"/><circle cx="110" cy="150" r="6"/><circle cx="80" cy="110" r="6"/><circle cx="60" cy="80" r="6"/>
+						<circle cx="135" cy="120" r="6"/><circle cx="130" cy="70" r="6"/><circle class="tip" cx="128" cy="30" r="7"/>
+						<circle cx="165" cy="118" r="6"/><circle cx="170" cy="65" r="6"/><circle cx="172" cy="22" r="6"/>
+						<circle cx="190" cy="125" r="6"/><circle cx="205" cy="82" r="6"/><circle cx="212" cy="48" r="6"/>
+						<circle cx="210" cy="150" r="6"/><circle cx="235" cy="120" r="6"/><circle cx="250" cy="98" r="6"/>
+					</svg>
+				</div>
+			</article>
+			<article class="card c-blue reveal">
+				<p class="eyebrow" style="color:#fff;opacity:.8">AI guide</p>
+				<h3>Stuck? Just ask the studio.</h3>
+				<p class="body">A built-in assistant answers questions and walks you through features while you work.</p>
+				<div class="art chat">
+					<div class="bubble me">How do I make the bass sound warmer?</div>
+					<div class="bubble ai">Open Synth, switch the filter to low-pass and pull Frequency down a little. Add some Glide for a smoother slide.</div>
+				</div>
+			</article>
+			<article class="card c-dark reveal">
+				<p class="eyebrow">Sound engine</p>
+				<h3>Real synthesis, not toy loops.</h3>
+				<p class="body">Every instrument is a full subtractive synth you can tweak in real time.</p>
+				<div class="art synth-art"><img src="img/shots/synth.webp" alt="Synth panels: oscillators, envelope, filter and amplifier" loading="lazy"></div>
+			</article>
+			<article class="card c-dark2 reveal">
+				<p class="eyebrow">Open formats</p>
+				<h3>Your music, your files.</h3>
+				<p class="body">Nothing is locked in. Everything you make leaves with you.</p>
+				<div class="art chips">
+					<span class="chip"><b>WAV</b> Audio</span>
+					<span class="chip"><b>MIDI</b> For any DAW</span>
+					<span class="chip"><b>JSON</b> Project file</span>
+					<span class="chip"><b>PWA</b> Works offline</span>
+				</div>
+			</article>
+		</div>
+	</div>
+</section>
+
+<section class="light band" style="padding-bottom:70px">
+	<div class="wrap center">
+		<p class="eyebrow blue reveal">What it costs to start</p>
+		<p class="big reveal">$0</p>
+		<div class="proof reveal">
+			<div><strong>Any browser</strong><span>Chrome · Safari · Edge · Firefox</span></div>
+			<hr>
+			<div><strong>Zero installs</strong><span>Open a link and play</span></div>
+			<hr>
+			<div><strong>Open source</strong><span>GPL-3.0 on GitHub</span></div>
+		</div>
+	</div>
+	<div class="quotes" aria-label="What is inside the studio">
+		<div class="quote"><strong style="font-size:56px;letter-spacing:-0.05em;line-height:1">3</strong>Oscillators per instrument, plus a noise source<small>Sound engine</small></div>
+		<div class="quote"><strong style="font-size:56px;letter-spacing:-0.05em;line-height:1">2</strong>LFOs and a modulation envelope to make sounds move<small>Modulation</small></div>
+		<div class="quote"><strong style="font-size:56px;letter-spacing:-0.05em;line-height:1">36</strong>Ready-made synth presets to start from<small>Instruments</small></div>
+		<div class="quote"><strong style="font-size:56px;letter-spacing:-0.05em;line-height:1">2</strong>Demo songs you can open, remix and learn from<small>Demos</small></div>
+	</div>
+</section>
+
+<section class="cases band" style="padding-bottom:40px">
+	<div class="wrap center reveal">
+		<p class="eyebrow">Made for real moments</p>
+		<h2>With Electrance<br>you can finally</h2>
+	</div>
+	<div class="rail" id="rail">
+		<div class="case k1"><h3>Sketch a beat between classes</h3><p>Open a tab, lay down drums and a bassline, save it, pick it up tonight.</p><img src="img/shots/arrange.webp" alt="" loading="lazy"></div>
+		<div class="case k2"><h3>Make music with limited mobility</h3><p>Gesture controls turn hand movements into notes and clicks.</p><img src="img/shots/keys.webp" alt="" loading="lazy"></div>
+		<div class="case k3"><h3>Teach a full music class</h3><p>Every student gets the same studio on any laptop, with nothing to install.</p><img src="img/shots/pattern.webp" alt="" loading="lazy"></div>
+		<div class="case k4"><h3>Score your game jam in an afternoon</h3><p>Chiptune presets and quick loops, exported straight to WAV.</p><img src="img/shots/synth.webp" alt="" loading="lazy"></div>
+		<div class="case k5"><h3>Send ideas to your DAW</h3><p>Export MIDI and keep producing in Ableton, FL Studio or Logic.</p><img src="img/shots/list.webp" alt="" loading="lazy"></div>
+	</div>
+	<div class="rail-nav"><button id="prev" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+</section>
+
+<section class="cta">
+	<h2 class="reveal">Your next track<br>is one click away</h2>
+	<div class="hero-actions reveal">
+		<a class="btn btn-grad" href="studio.html" style="height:54px;padding:0 28px;font-size:17px">Open the Studio</a>
+		<a class="btn btn-pill" href="https://github.com/milgupta/electrance-studio" target="_blank" rel="noopener"><span>View the code</span></a>
+	</div>
+</section>
+</main>
+
+<div class="footer-wrap">
+	<footer class="footer">
+		<div>
+			<a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Electrance</a>
+			<p class="body" style="font-size:15px;margin-top:14px;max-width:280px">A free, accessible music studio for the browser.</p>
+		</div>
+		<div><h4>Product</h4><ul><li><a href="studio.html">Studio</a></li><li><a href="#features">Features</a></li><li><a href="#accessibility">Accessibility</a></li></ul></div>
+		<div><h4>Project</h4><ul><li><a href="team.html">About</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/milgupta/electrance-studio" target="_blank" rel="noopener">Source code</a></li></ul></div>
+		<div><h4>Watch</h4><ul><li><a href="https://youtu.be/RopHyYvdfTM" target="_blank" rel="noopener">Demo video</a></li></ul></div>
+		<div class="fine"><span>© 2026 Electrance. Built by Milan Gupta.</span><span>Sound engine based on <a href="https://github.com/valent-in/pulseq" target="_blank" rel="noopener">PulseQueue</a> (GPL-3.0).</span></div>
+	</footer>
+</div>
+
+<script src="js/site.js"></script>
+</body>
+</html>

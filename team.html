@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About Electrance</title>
+<meta name="description" content="Why Electrance exists, who built it and how it works: a free, accessible music studio for the browser.">
+<meta property="og:title" content="Electrance — Make music in your browser">
+<meta property="og:description" content="A full electronic music studio in a browser tab. No installs. No paywall. Built so everyone can play.">
+<meta property="og:image" content="https://electrance.xyz/img/og.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<style>
+.page-hero { position: relative; padding: 170px 20px 90px; text-align: center; overflow: hidden; isolation: isolate; }
+.page-hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(50% 60% at 50% 0%, rgba(130,131,255,.35), transparent 70%), radial-gradient(30% 40% at 85% 30%, rgba(0,255,170,.12), transparent 70%); }
+.page-hero .lede { max-width: 620px; margin: 20px auto 0; }
+
+.split { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 16px; }
+.panel { border-radius: 32px; padding: 44px; background: #121215; border: 1px solid var(--line); }
+.panel.white { background: #fff; color: #000; border: 0; }
+.panel.white .body { color: rgba(0,0,0,.62); }
+.panel.blue { background: var(--blue); border: 0; }
+.panel.blue .body { color: rgba(255,255,255,.85); }
+.panel .body { margin-top: 16px; }
+.founder { display: flex; gap: 22px; align-items: center; margin-top: 30px; }
+.founder img { width: 88px; height: 88px; border-radius: 24px; object-fit: cover; object-position: top; background: #222; }
+.founder strong { display: block; font-size: 22px; letter-spacing: -0.03em; }
+.founder span { color: var(--dim); font-weight: 500; }
+.timeline { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 18px; }
+.timeline li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; font-weight: 500; font-size: 17px; }
+.timeline b { color: var(--mint); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; padding-top: 4px; }
+.values { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; margin-top: 16px; }
+.values .panel h3 { font-size: 26px; }
+@media (max-width: 860px) { .split, .values { grid-template-columns: 1fr; } .panel { padding: 28px; } .timeline li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+	<a class="logo" href="index.html" aria-label="Electrance home">
+		<svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#8283ff"/><stop offset="1" stop-color="#0b86ff"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+		Electrance
+	</a>
+	<button class="menu-btn" id="menu-btn" aria-label="Open menu" aria-expanded="false">☰</button>
+	<nav class="nav-links" id="nav-links">
+		<a href="index.html#accessibility">Accessibility <span class="badge">New</span></a>
+		<a href="index.html#features">Features</a>
+		<div class="seg"><a href="index.html">Creators</a><a class="on" href="team.html">About</a></div>
+		<a href="support.html">Support</a>
+		<a class="btn btn-grad" href="studio.html">Open Studio</a>
+	</nav>
+</header>
+
+<main>
+<section class="page-hero">
+	<p class="eyebrow reveal">About Electrance</p>
+	<h1 class="reveal">Music should be<br>for everyone</h1>
+	<p class="lede reveal">Electrance started with a simple question: why does making music still need expensive software, a powerful computer and two steady hands?</p>
+</section>
+
+<section class="wrap" style="padding-bottom:16px">
+	<div class="split">
+		<article class="panel white reveal">
+			<p class="eyebrow blue">Our story</p>
+			<h2 style="font-size:clamp(30px,3.6vw,42px)">From a high school project to a studio anyone can open.</h2>
+			<p class="body">Electrance began as a high school project in San Diego. The goal was to put a real electronic music studio in a browser tab, then add gesture controls, so people with limited mobility could play notes with hand movements instead of a mouse and keyboard.</p>
+			<div class="founder">
+				<img src="img/avatar.jpeg" alt="Avatar of Milan Gupta" loading="lazy">
+				<div><strong>Milan Gupta</strong><span>Creator · CS + Business at the University of Michigan</span></div>
+			</div>
+		</article>
+		<article class="panel reveal">
+			<p class="eyebrow">How it is built</p>
+			<h3>Open source, browser first.</h3>
+			<ul class="timeline">
+				<li><b>Studio</b>Runs entirely in the browser with the Web Audio API and Tone.js, with nothing to install.</li>
+				<li><b>Engine</b>The sequencer and synth engine are built on PulseQueue, an open-source project (GPL-3.0).</li>
+				<li><b>Access</b>Gesture keyboard and mouse built in Python with OpenCV and MediaPipe hand tracking.</li>
+				<li><b>Help</b>An in-studio AI assistant answers questions while you make music.</li>
+			</ul>
+		</article>
+	</div>
+	<div class="values">
+		<article class="panel blue reveal"><p class="eyebrow" style="color:#fff;opacity:.8">Free</p><h3>No paywall, ever.</h3><p class="body">Every feature is available to everyone.</p></article>
+		<article class="panel reveal"><p class="eyebrow">Accessible</p><h3>Built for every body.</h3><p class="body">Gesture input and simple controls lower the barrier to playing.</p></article>
+		<article class="panel reveal"><p class="eyebrow">Open</p><h3>Your files leave with you.</h3><p class="body">WAV, MIDI and project files you own.</p></article>
+	</div>
+</section>
+
+<section class="cta" style="text-align:center;padding:120px 20px">
+	<h2 class="reveal">Hear it for yourself</h2>
+	<div class="reveal" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px">
+		<a class="btn btn-grad" href="studio.html" style="height:54px;padding:0 28px;font-size:17px">Open the Studio</a>
+		<a class="btn btn-pill" href="support.html"><span>Get in touch</span></a>
+	</div>
+</section>
+</main>
+
+<div class="footer-wrap">
+	<footer class="footer">
+		<div>
+			<a class="logo" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="url(#lg)"/><path d="M7 16h3l2-6 3 12 3-9 2 5 1-2h4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Electrance</a>
+			<p class="body" style="font-size:15px;margin-top:14px;max-width:280px">A free, accessible music studio for the browser.</p>
+		</div>
+		<div><h4>Product</h4><ul><li><a href="studio.html">Studio</a></li><li><a href="index.html#features">Features</a></li><li><a href="index.html#accessibility">Accessibility</a></li></ul></div>
+		<div><h4>Project</h4><ul><li><a href="team.html">About</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/milgupta/electrance-studio" target="_blank" rel="noopener">Source code</a></li></ul></div>
+		<div><h4>Watch</h4><ul><li><a href="https://youtu.be/RopHyYvdfTM" target="_blank" rel="noopener">Demo video</a></li></ul></div>
+		<div class="fine"><span>© 2026 Electrance. Built by Milan Gupta.</span><span>Sound engine based on <a href="https://github.com/valent-in/pulseq" target="_blank" rel="noopener">PulseQueue</a> (GPL-3.0).</span></div>
+	</footer>
+</div>
+
+<script src="js/site.js"></script>
+</body>
+</html>
