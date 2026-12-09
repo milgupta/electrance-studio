@@ -196,7 +196,7 @@
 		sx += (tx - sx) * a; sy += (ty - sy) * a;
 		cursor.style.transform = `translate(${sx}px, ${sy}px)`;
 
-		const wantPinch = pinching ? pinchDist < 0.55 : pinchDist < 0.33;
+		const wantPinch = pinching ? pinchDist < 0.45 : pinchDist < 0.3;
 		cursor.classList.toggle("is-pinch", wantPinch);
 
 		if (mode === "piano") pianoStep(wantPinch);
@@ -247,42 +247,52 @@
 		}
 	}
 
+	const CLICKABLE = "button, a, input, select, label, summary, [onclick], [role=button], [role=tab], .tab, .js-tab, .button, .piano-key";
+	const history = []; // recent cursor positions, so a click lands where you were pointing before the fingers closed
+
 	function mouseStep(wantPinch) {
-		const x = sx, y = sy;
-		const el = elementAt(x, y);
+		history.push([sx, sy]); if (history.length > 8) history.shift();
+		const el = elementAt(sx, sy);
 		if (el !== lastHover) {
-			if (lastHover) { fire(lastHover, "pointerout", x, y); fire(lastHover, "mouseout", x, y); }
-			if (el) { fire(el, "pointerover", x, y); fire(el, "mouseover", x, y); }
+			if (lastHover) { fire(lastHover, "pointerout", sx, sy); fire(lastHover, "mouseout", sx, sy); }
+			if (el) { fire(el, "pointerover", sx, sy); fire(el, "mouseover", sx, sy); }
 			lastHover = el;
 		}
 		if (wantPinch && !pinching) {
 			pinching = true;
-			pressTarget = el;
-			if (!el) return;
-			fire(el, "pointerdown", x, y); fire(el, "mousedown", x, y);
-			if (el.tagName === "INPUT" && el.type === "range") setRange(el, x);
-			else if (el.focus && /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(el.tagName)) el.focus();
+			const [x, y] = history[Math.max(0, history.length - 5)] || [sx, sy];
+			const hit = elementAt(x, y);
+			if (!hit || hit.closest(".e-hands-cursor")) return;
+			const target = hit.closest(CLICKABLE) || hit;
+			pressTarget = target;
+			flash(x, y);
+			if (target.tagName === "INPUT" && target.type === "range") { setRange(target, x); return; } // keep pinching to drag
+			fire(target, "pointerdown", x, y); fire(target, "mousedown", x, y);
+			fire(target, "pointerup", x, y); fire(target, "mouseup", x, y);
+			if (target.tagName === "SELECT") openSelect(target);
+			else if (/^(INPUT|TEXTAREA)$/.test(target.tagName) && !/^(checkbox|radio|button|submit|file)$/.test(target.type)) target.focus();
+			else if (typeof target.click === "function") target.click();
+			else fire(target, "click", x, y);
 		} else if (pinching && wantPinch) {
-			if (pressTarget && pressTarget.tagName === "INPUT" && pressTarget.type === "range") setRange(pressTarget, x);
-			else { fire(el || pressTarget, "pointermove", x, y); fire(el || pressTarget, "mousemove", x, y); }
+			if (pressTarget && pressTarget.tagName === "INPUT" && pressTarget.type === "range") setRange(pressTarget, sx);
 		} else if (pinching && !wantPinch) {
-			releasePinch(el);
+			releasePinch();
 		} else if (el) {
-			fire(el, "pointermove", x, y); fire(el, "mousemove", x, y);
+			fire(el, "pointermove", sx, sy); fire(el, "mousemove", sx, sy);
 		}
 	}
 
-	function releasePinch(el) {
+	function flash(x, y) {
+		const f = document.createElement("div");
+		f.className = "e-hands-flash";
+		f.style.left = x + "px"; f.style.top = y + "px";
+		document.body.appendChild(f);
+		setTimeout(() => f.remove(), 450);
+	}
+
+	function releasePinch() {
 		if (pianoNote) stopNote();
-		if (!pinching) return;
 		pinching = false;
-		const x = sx, y = sy;
-		const target = el || pressTarget;
-		if (target) { fire(target, "pointerup", x, y); fire(target, "mouseup", x, y); }
-		if (pressTarget && target === pressTarget && !(pressTarget.tagName === "INPUT" && pressTarget.type === "range")) {
-			if (pressTarget.tagName === "SELECT") openSelect(pressTarget);
-			else fire(pressTarget, "click", x, y);
-		}
 		pressTarget = null;
 	}
 
