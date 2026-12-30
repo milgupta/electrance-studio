@@ -1,0 +1,34 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "email": { ".validate": "newData.isString() || !newData.exists()" },
+        "displayName": { ".validate": "newData.isString() || !newData.exists()" },
+        "signInCount": { ".validate": "newData.isNumber()" },
+        "createdAt": { ".validate": "newData.isNumber()" },
+        "lastSignInAt": { ".validate": "newData.isNumber()" },
+        "$other": { ".validate": false }
+      }
+    },
+
+    "stats": {
+      ".read": true,
+
+      "totalSignIns": {
+        ".validate": "newData.isNumber()",
+        ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+      },
+      "totalUsers": {
+        ".validate": "newData.isNumber()",
+        ".write": "auth != null && ((!data.exists() && newData.val() === 1) || newData.val() === data.val() + 1)"
+      },
+
+      "$other": { ".validate": false }
+    }
+  }
+}
