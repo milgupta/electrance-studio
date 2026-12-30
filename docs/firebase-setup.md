@@ -2,84 +2,80 @@
 
 Electrance uses Firebase for **authentication only**. No song data is stored
 server-side — songs live in `localStorage`, download as `.json` / `.wav` / `.midi`,
-and share links carry the whole song compressed in the URL hash.
+and share links carry the whole song deflate-compressed in the URL hash.
 
 The Realtime Database exists purely to hold two display counters.
 
-Everything here runs on the free **Spark** plan, which needs no payment method.
+Everything runs on the free **Spark** plan, which needs no payment method.
 
-## 1. Create the project
+## Current project
 
-1. Open <https://console.firebase.google.com> and click **Create a project**.
-2. Name it `electrance` (or anything). Google Analytics is optional — skip it.
-3. Stay on the **Spark** plan. Do not upgrade to Blaze; nothing here needs it.
+This is already provisioned. Values below match `window.ELECTRANCE_FIREBASE`
+in [`js/auth.js`](../js/auth.js).
 
-## 2. Register the web app
+| | |
+|---|---|
+| Project name | `electrance` |
+| Project ID | `electrance-3a23e` |
+| Project number | `34805023124` |
+| Web app | `electrance-studio` |
+| Database URL | `https://electrance-3a23e-default-rtdb.firebaseio.com` |
+| Database region | `us-central1` |
+| Plan | Spark (no-cost) |
+| Owner | `royalstopdawg12@gmail.com` |
 
-1. In the project, click the **Web** icon (`</>`) to add an app. Nickname: `electrance-studio`.
-2. **Do not** check "Also set up Firebase Hosting" — the site is on GitHub Pages.
-3. Copy the `firebaseConfig` values it shows you.
+Console: <https://console.firebase.google.com/project/electrance-3a23e>
 
-## 3. Enable email/password sign-in
+Analytics, Gemini in Firebase and the Google Developer Program were all declined
+during setup; each was on by default. Firebase Hosting was not set up, since the
+site is served by GitHub Pages.
 
-**Build → Authentication → Get started → Sign-in method → Email/Password → Enable.**
+### What is configured
 
-Leave "Email link (passwordless sign-in)" off. Save.
+- **Email/Password** sign-in: enabled. Email-link (passwordless) is off.
+- **Authorized domains**: `localhost`, `electrance-3a23e.firebaseapp.com`,
+  `electrance-3a23e.web.app`, `electrance.xyz`, `www.electrance.xyz`.
+- **Realtime Database**: created in locked mode, then the rules in
+  [`database.rules.json`](../database.rules.json) were published.
 
-## 4. Authorize the live domain
+The config values are **not secrets**. A Firebase web config identifies the
+project to the browser and is designed to ship in client code. Access is
+controlled by the sign-in method and the database rules, not by hiding it.
 
-**Authentication → Settings → Authorized domains → Add domain.**
+## Reproducing this from scratch
 
-Add both:
+1. **Create the project** at <https://console.firebase.google.com>. Stay on Spark.
+   Decline Analytics, Gemini and the Developer Program unless you want them.
+2. **Register a web app** (`</>` icon). Do *not* enable Firebase Hosting.
+   Copy the `firebaseConfig` values into `js/auth.js`.
+3. **Authentication → Get started → Email/Password → Enable → Save.**
+4. **Authentication → Settings → Authorized domains** → add `electrance.xyz`
+   and `www.electrance.xyz`.
+5. **Realtime Database → Create Database** → pick a region → **Start in locked
+   mode**. Then open the **Rules** tab, paste `database.rules.json`, **Publish**.
+   The database URL appears once it exists; put it in `js/auth.js` as
+   `databaseURL`.
 
-```
-electrance.xyz
-www.electrance.xyz
-```
+### Gotchas worth knowing
 
-`localhost` is already authorized, so local testing works without changes.
-**Sign-in fails with `auth/unauthorized-domain` until this step is done.**
+- **The rules linter rejects the ternary operator.** An increment-only rule
+  written as `!data.exists() ? newData.val() === 1 : ...` fails to parse with
+  misleading errors (`Unknown variable 'newDa'`, `Expected ':'`). The published
+  rules use short-circuit `||` instead. Keep it that way.
+- **Authorized domains matter for email action links and OAuth redirects**, not
+  for `signInWithEmailAndPassword` itself — that call is authenticated by the
+  API key and works from any origin. So a missing domain does *not* break
+  password sign-in; it breaks the verification and password-reset links, which
+  are built against `authDomain`. Add the domains anyway.
+- **Locked mode denies everything until you publish rules**, so the counters
+  fail silently (they are wrapped in try/catch) if you skip that step.
 
-## 5. Create the Realtime Database
+## Retiring Supabase
 
-**Build → Realtime Database → Create Database.**
-
-- Pick a region (`us-central1` is fine).
-- Choose **Start in locked mode**.
-
-Then open the **Rules** tab, paste the contents of [`database.rules.json`](../database.rules.json),
-and click **Publish**. The defaults deny everything, so the counters silently fail
-to write until you do this.
-
-Note the database URL — it looks like `https://<project>-default-rtdb.firebaseio.com`,
-and in some regions `https://<project>-default-rtdb.<region>.firebasedatabase.app`.
-Use exactly what the console shows.
-
-## 6. Paste the config
-
-Open [`js/auth.js`](../js/auth.js) and replace every `REPLACE_ME` in
-`window.ELECTRANCE_FIREBASE` with the values from steps 2 and 5:
-
-```js
-window.ELECTRANCE_FIREBASE = {
-	apiKey: "AIza...",
-	authDomain: "electrance.firebaseapp.com",
-	databaseURL: "https://electrance-default-rtdb.firebaseio.com",
-	projectId: "electrance",
-	appId: "1:123...:web:abc...",
-};
-```
-
-These values are **not secrets**. A Firebase web config identifies the project to
-the browser and is designed to ship in client code. Access is controlled by the
-sign-in method and the database rules, not by hiding the config.
-
-## 7. Retire Supabase
-
-Once sign-in works on the live domain, delete the Supabase project
-`electrance` (ref `vbhslbzkoaphtgnijzhq`). That frees nothing on the Supabase
-free plan — paused projects don't count against the 2-active-project limit — but
-it removes a dead backend and the now-unused publishable key from the codebase.
+Once sign-in works on the live domain, delete the Supabase project `electrance`
+(ref `vbhslbzkoaphtgnijzhq`). That frees nothing on the Supabase free plan —
+paused projects don't count against the 2-active-project limit — but it removes
+a dead backend and an unused publishable key from the codebase.
 
 ## What changed in the code
 

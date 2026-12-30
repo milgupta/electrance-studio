@@ -6,13 +6,13 @@
 // controlled by Firebase Auth and by the Realtime Database rules in
 // database.rules.json, not by hiding this config.
 //
-// Replace every REPLACE_ME before deploying. See docs/firebase-setup.md.
+// Project: electrance (electrance-3a23e). See docs/firebase-setup.md.
 window.ELECTRANCE_FIREBASE = {
-	apiKey: "REPLACE_ME",
-	authDomain: "REPLACE_ME.firebaseapp.com",
-	databaseURL: "https://REPLACE_ME-default-rtdb.firebaseio.com",
-	projectId: "REPLACE_ME",
-	appId: "REPLACE_ME",
+	apiKey: "AIzaSyCxFRHxHK6cuYTUKQRb1ca1P9fmrJV2b2k",
+	authDomain: "electrance-3a23e.firebaseapp.com",
+	databaseURL: "https://electrance-3a23e-default-rtdb.firebaseio.com",
+	projectId: "electrance-3a23e",
+	appId: "1:34805023124:web:0d12c249eaf62314768f81",
 };
 
 window.electranceAuth = (() => {
